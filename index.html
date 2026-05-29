@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>賭博默示錄 - 卡牌對決</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-overlay"></div>
+
+  <!-- 標題畫面 -->
+  <div id="screen-title" class="screen active">
+    <div class="title-container">
+      <div class="title-jp">賭ケグルイ</div>
+      <div class="title-zh">賭博默示錄</div>
+      <div class="title-sub">卡牌對決</div>
+      <div class="title-quote">"在賭博中，才能感受到真正的自己"</div>
+      <button class="btn-main" onclick="startGame()">開始遊戲</button>
+      <button class="btn-sub" onclick="showRules()">遊戲規則</button>
+    </div>
+    <div class="title-deco">♠ ♥ ♦ ♣</div>
+  </div>
+
+  <!-- 規則畫面 -->
+  <div id="screen-rules" class="screen">
+    <div class="rules-container">
+      <h2>遊戲規則</h2>
+      <div class="rules-content">
+        <h3>🃏 高低牌對決</h3>
+        <p>每回合雙方各抽一張牌，點數高者獲勝。</p>
+        <h3>💰 賭注系統</h3>
+        <p>每回合開始前設定賭注，贏家獲得賭注池全部籌碼。</p>
+        <h3>🎯 特殊規則</h3>
+        <ul>
+          <li>A（Ace）為最大點數（14點）</li>
+          <li>平局時賭注退回各自</li>
+          <li>可使用「全押」一次賭上所有籌碼</li>
+          <li>籌碼歸零即告負</li>
+        </ul>
+        <h3>🏆 勝利條件</h3>
+        <p>先讓對手籌碼歸零，或在10回合後籌碼較多者獲勝。</p>
+      </div>
+      <button class="btn-main" onclick="showScreen('screen-title')">返回</button>
+    </div>
+  </div>
+
+  <!-- 遊戲畫面 -->
+  <div id="screen-game" class="screen">
+    <!-- 對手區域 -->
+    <div class="player-area opponent-area">
+      <div class="player-info">
+        <div class="player-avatar opponent-avatar">
+          <span class="avatar-icon">♛</span>
+        </div>
+        <div class="player-details">
+          <div class="player-name">蛇喰夢子</div>
+          <div class="player-chips">
+            <span class="chip-icon">💴</span>
+            <span id="opponent-chips">1000</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-zone">
+        <div class="card card-back" id="opponent-card">
+          <div class="card-inner">
+            <div class="card-back-design">♠</div>
+          </div>
+        </div>
+      </div>
+      <div class="player-status" id="opponent-status"></div>
+    </div>
+
+    <!-- 中央區域 -->
+    <div class="center-area">
+      <div class="round-info">
+        第 <span id="current-round">1</span> / 10 回合
+      </div>
+      <div class="pot-area">
+        <div class="pot-label">賭注池</div>
+        <div class="pot-amount" id="pot-amount">0</div>
+      </div>
+      <div class="result-display" id="result-display"></div>
+
+      <!-- 下注區 -->
+      <div class="bet-area" id="bet-area">
+        <div class="bet-label">設定賭注</div>
+        <div class="bet-controls">
+          <button class="btn-bet" onclick="adjustBet(-100)">-100</button>
+          <button class="btn-bet" onclick="adjustBet(-50)">-50</button>
+          <span class="bet-amount" id="bet-amount">100</span>
+          <button class="btn-bet" onclick="adjustBet(50)">+50</button>
+          <button class="btn-bet" onclick="adjustBet(100)">+100</button>
+        </div>
+        <div class="bet-buttons">
+          <button class="btn-allin" onclick="allIn()">全押！</button>
+          <button class="btn-confirm" onclick="confirmBet()">確認賭注</button>
+        </div>
+      </div>
+
+      <!-- 抽牌區 -->
+      <div class="draw-area" id="draw-area" style="display:none">
+        <button class="btn-draw" onclick="drawCards()">抽牌！</button>
+      </div>
+
+      <!-- 下一回合 -->
+      <div class="next-area" id="next-area" style="display:none">
+        <button class="btn-next" onclick="nextRound()">下一回合</button>
+      </div>
+    </div>
+
+    <!-- 玩家區域 -->
+    <div class="player-area player-self-area">
+      <div class="card-zone">
+        <div class="card card-back" id="player-card">
+          <div class="card-inner">
+            <div class="card-back-design">♥</div>
+          </div>
+        </div>
+      </div>
+      <div class="player-status" id="player-status"></div>
+      <div class="player-info player-info-right">
+        <div class="player-details">
+          <div class="player-name">你</div>
+          <div class="player-chips">
+            <span class="chip-icon">💴</span>
+            <span id="player-chips">1000</span>
+          </div>
+        </div>
+        <div class="player-avatar player-avatar-self">
+          <span class="avatar-icon">♟</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果畫面 -->
+  <div id="screen-result" class="screen">
+    <div class="result-container">
+      <div class="result-title" id="result-title"></div>
+      <div class="result-message" id="result-message"></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="result-quote" id="result-quote"></div>
+      <div class="result-buttons">
+        <button class="btn-main" onclick="restartGame()">再來一局</button>
+        <button class="btn-sub" onclick="showScreen('screen-title')">回主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 特效層 -->
+  <div id="effect-layer" class="effect-layer"></div>
+
+  <!-- 失敗演出覆蓋層 -->
+  <div id="lose-cinematic" class="lose-cinematic">
+    <!-- 背景血色漣漪 -->
+    <div class="lc-bg"></div>
+    <!-- 橫向掃描線 -->
+    <div class="lc-scanlines"></div>
+    <!-- 夢子臉部 Canvas -->
+    <canvas id="yumeko-canvas" class="yumeko-canvas"></canvas>
+    <!-- 文字演出 -->
+    <div class="lc-text-layer">
+      <div class="lc-laugh" id="lc-laugh">ふふふ…</div>
+      <div class="lc-msg" id="lc-msg">你輸了</div>
+      <div class="lc-sub" id="lc-sub">這種表情……真是太美了</div>
+    </div>
+    <!-- 跳過按鈕 -->
+    <button class="lc-skip" id="lc-skip" onclick="skipLoseCinematic()">點擊繼續</button>
+  </div>
+
+  <script src="lose-cinematic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
